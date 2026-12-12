@@ -1,5 +1,7 @@
 # إنجاز — Injaz
 
+> 🌐 **Portfolio:** [see this project in my 3D portfolio](https://thanoon-pro.netlify.app/app/injaz) · [all my work](https://thanoon-pro.netlify.app/)
+
 A beautiful offline task manager with daily task tracking, checklists, priorities, tags, and a teal animated UI.
 Comes as a **Python desktop app** and a **Flutter mobile app** (Android) that also includes **Fikra — فِكْرة**, the ideas notebook.
 
