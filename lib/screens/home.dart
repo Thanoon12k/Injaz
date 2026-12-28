@@ -226,6 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (c) {
         Widget item(IconData i, Color col, String t, Widget page, {String? badge}) => ListTile(
               leading: Icon(i, color: col),
@@ -243,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
           SyncState.offline => 'Offline · will sync when connected',
         };
         return SafeArea(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             ListTile(
               leading: const _Avatar(),
               title: Text(s.displayName.isEmpty ? 'You' : s.displayName,
@@ -258,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
             item(Icons.lightbulb_outline, p.idea, 'All ideas', const IdeasScreen(), badge: '${s.ideas.length}'),
             item(Icons.settings_outlined, p.muted, 'Settings', const SettingsScreen()),
             const SizedBox(height: 8),
-          ]),
+          ])),
         );
       },
     );
