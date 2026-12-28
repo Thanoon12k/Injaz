@@ -55,7 +55,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             const SizedBox(height: 28),
             _Point(icon: Icons.check_circle_outline, color: p.task, text: 'Plan today — only what matters'),
             _Point(icon: Icons.lightbulb_outline, color: p.idea, text: 'Catch ideas with photos and voice'),
-            _Point(icon: Icons.cloud_done_outlined, color: p.muted, text: 'Works offline, syncs when online'),
+            _Point(icon: Icons.cloud_done_outlined, color: p.muted, text: 'Works offline, with optional separate account sync'),
             const Spacer(flex: 4),
             FilledButton(
               style: FilledButton.styleFrom(

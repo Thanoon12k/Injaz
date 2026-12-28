@@ -32,15 +32,18 @@ class _IdeaEditorState extends State<IdeaEditor> {
   }
 
   Future<void> _addImages(ImageSource src) async {
+    final generation = AppStore.I.scopeGeneration;
     try {
       final picked = src == ImageSource.camera
           ? [?await _picker.pickImage(source: src, imageQuality: 80, maxWidth: 1600)]
           : await _picker.pickMultiImage(imageQuality: 80, maxWidth: 1600);
+      if (!mounted || generation != AppStore.I.scopeGeneration) return;
       for (final x in picked) {
+        if (!mounted || generation != AppStore.I.scopeGeneration) return;
         final ext = x.path.contains('.') ? x.path.substring(x.path.lastIndexOf('.')) : '.jpg';
         final name = 'img_${newId()}$ext';
         await File(x.path).copy(AppStore.I.mediaFile(name).path);
-        setState(() => _images.add(name));
+        if (mounted && generation == AppStore.I.scopeGeneration) setState(() => _images.add(name));
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not add photo: $e')));
