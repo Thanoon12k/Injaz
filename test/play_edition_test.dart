@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injaz/config.dart';
 import 'package:injaz/main.dart';
-import 'package:injaz/screens/settings.dart';
 import 'package:injaz/store.dart';
 
 void main() {
@@ -16,8 +15,10 @@ void main() {
     expect(find.text('Continue with Google'), findsNothing);
     expect(AppStore.I.signedIn, isFalse);
     expect(AppStore.I.supabaseReady, isFalse);
-    // Render the same settings page public users access from the home avatar.
-    await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+    // Navigate the same route a public user uses.
+    await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Sign in with Google to sync'), findsNothing);
     await tester.scrollUntilVisible(find.text('Delete local data'), 250);
