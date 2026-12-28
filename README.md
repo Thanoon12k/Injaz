@@ -20,7 +20,7 @@ One calm app for your day and your ideas — tasks and ideas live together on a 
 - Light and dark themes follow the phone.
 
 Private edition only: **Sign in with Google** to back up and sync across devices (or use it without an account).
-The Google Play edition is explicitly local-only: no sign-in, cloud sync or account creation. Build it with `flutter build appbundle --release --dart-define-from-file=release/play.json`. The compile-time flag defaults to the existing private mode for other builds. Guest and each signed-in account have isolated caches; signing into a different account does not import guest/previous-user data. Existing legacy cache is retained under its recorded owner.
+The Google Play edition is explicitly local-only: no sign-in, cloud sync or account creation. Build it with `flutter build appbundle --release --dart-define-from-file=release/play.json`. The compile-time flag defaults to the existing private mode for other builds. Guest and each signed-in account have isolated caches; signing into a different account does not import guest/previous-user data. Existing never-signed-in guest cache is migrated. Legacy signed-account files are left untouched for owner-guided recovery because old versions could have mixed account contents; do not automatically upload them. After sign-in, cloud data comes from that account’s own server rows. Do not publish the private sync-enabled edition until a dedicated, tested account deletion flow is available.
 Data is saved on the phone first and syncs automatically on launch, on return to the app, a couple of
 seconds after each change and every 45 s. Photos and voice notes go to a private storage bucket; each
 account only sees its own rows (row-level security). Google sign-in returns to the app via

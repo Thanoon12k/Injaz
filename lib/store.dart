@@ -65,16 +65,17 @@ class AppStore extends ChangeNotifier {
     return Directory('${_root.path}/profiles/${ownerId == null ? "guest" : "account_$ownerId"}');
   }
 
-  /// Move the single legacy cache into its recorded owner's profile, never
-  /// into the currently authenticated account just because it authenticated.
-  /// If ownership cannot be determined, leave the legacy data untouched.
+  /// Import only a pre-account guest cache. The defective legacy account
+  /// switch reused and re-tagged a single cache, so a non-null legacy owner
+  /// is not enough to prove every record belongs to that account. Preserve
+  /// such data untouched for owner-guided recovery, never re-upload it.
   void _migrateLegacy() {
     final old = File('${_root.path}/injaz_data.json');
     if (!old.existsSync()) return;
     try {
       final json = jsonDecode(old.readAsStringSync()) as Map<String, dynamic>;
-      final owner = json['owner'] as String?;
-      final dest = _scopeDir(owner);
+      if (!json.containsKey('owner') || json['owner'] != null) return;
+      final dest = _scopeDir(null);
       dest.createSync(recursive: true);
       final target = File('${dest.path}/injaz_data.json');
       if (target.existsSync()) return;

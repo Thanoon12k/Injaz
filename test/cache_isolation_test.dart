@@ -50,7 +50,7 @@ void main() {
     reopened.dispose();
   });
 
-  test('old cache is migrated only to its recorded owner', () async {
+  test('legacy account cache is quarantined without deleting or exposing it', () async {
     File('${dir.path}/injaz_data.json').writeAsStringSync(jsonEncode({
       'owner': 'alice',
       'tasks': [Task(title: 'Old owner task').toJson()],
@@ -64,8 +64,22 @@ void main() {
     store.activateScopeForTest('bob');
     expect(store.tasks, isEmpty);
     store.activateScopeForTest('alice');
-    expect(store.tasks.single.title, 'Old owner task');
-    expect(store.mediaFile('old.jpg').readAsStringSync(), 'synthetic photo');
+    expect(store.tasks, isEmpty);
+    expect(store.mediaFile('old.jpg').existsSync(), isFalse);
+    expect(File('${dir.path}/injaz_data.json').existsSync(), isTrue);
+    expect(File('${oldMedia.path}/old.jpg').readAsStringSync(), 'synthetic photo');
+  });
+
+  test('legacy guest cache migrates without exposing other profiles', () async {
+    File('${dir.path}/injaz_data.json').writeAsStringSync(jsonEncode({
+      'owner': null,
+      'offline_chosen': true,
+      'tasks': [Task(title: 'Legacy guest task').toJson()],
+    }));
+    await store.load(documentsDirectory: dir);
+    expect(store.tasks.single.title, 'Legacy guest task');
+    store.activateScopeForTest('alice');
+    expect(store.tasks, isEmpty);
   });
 
   test('guest erase removes tasks, profile, media and idea cache but not other accounts', () async {
