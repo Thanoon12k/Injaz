@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../config.dart';
 
 import '../store.dart';
 import '../theme.dart';
@@ -39,6 +42,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
+  Future<void> _eraseLocal() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete local data?'),
+        content: const Text('This permanently removes the tasks, ideas, profile, photos and recordings in the guest workspace on this device.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    try {
+      s.eraseGuestData();
+      if (mounted) _toast('Local data deleted.');
+    } catch (_) {
+      if (mounted) _toast('Could not delete local data. Try again or clear app storage in Android Settings.');
+    }
+  }
+
+  Future<void> _privacy() async {
+    final launched = await launchUrl(Uri.parse(privacyPolicyUrl), mode: LaunchMode.externalApplication);
+    if (!launched && mounted) _toast('Could not open the privacy policy.');
+  }
+
   String _syncLine() {
     final when = s.lastSync == null ? 'never' : DateFormat('d MMM, HH:mm').format(s.lastSync!);
     final state = switch (s.syncState) {
@@ -62,8 +91,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return Scaffold(
           appBar: AppBar(title: const Text('Settings')),
           body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
-            const SectionTitle('ACCOUNT'),
-            Surface(
+            if (cloudSyncEnabled) const SectionTitle('ACCOUNT'),
+            if (cloudSyncEnabled) Surface(
               child: s.signedIn
                   ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Row(children: [
@@ -100,7 +129,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ]),
                     ])
                   : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Text('You are using Injaz without an account. Everything is saved on this phone.',
+                      Text('You are using Injaz without an account. Guest data is saved separately on this phone and is not automatically uploaded when signing in.',
                           style: TextStyle(color: p.muted, height: 1.4)),
                       const SizedBox(height: 12),
                       FilledButton.icon(
@@ -114,6 +143,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ]),
             ),
+            if (!cloudSyncEnabled) ...[
+              const SectionTitle('LOCAL WORKSPACE'),
+              const Surface(child: Text('This edition works entirely on your device. No account or cloud sync is needed.')),
+            ],
             const SectionTitle('PROFILE'),
             Surface(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -147,6 +180,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _Num('${s.ideas.length}', 'ideas', p.idea),
               ]),
             ),
+            const SectionTitle('PRIVACY'),
+            Surface(child: Column(children: [
+              if (!cloudSyncEnabled)
+                ListTile(leading: const Icon(Icons.privacy_tip_outlined), title: const Text('Privacy policy'), onTap: _privacy),
+              if (!s.signedIn)
+                ListTile(leading: Icon(Icons.delete_outline, color: p.danger),
+                    title: Text('Delete local data', style: TextStyle(color: p.danger)), onTap: _eraseLocal),
+            ])),
             const SizedBox(height: 24),
             Center(child: Text('Injaz · إنجاز', style: TextStyle(color: p.muted, fontSize: 13))),
           ]),

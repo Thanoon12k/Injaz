@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../config.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -236,7 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
               },
             );
         final syncText = switch (s.syncState) {
-          SyncState.localOnly => 'Not signed in · saved on this phone',
+          SyncState.localOnly => cloudSyncEnabled ? 'Not signed in · saved on this phone' : 'Saved on this phone',
           SyncState.syncing => 'Syncing…',
           SyncState.synced => 'Synced',
           SyncState.offline => 'Offline · will sync when connected',

@@ -96,6 +96,7 @@ class _VoicePlayerState extends State<VoicePlayer> {
     if (_p.source == null) {
       setState(() => _loading = true);
       final f = await AppStore.I.ensureMedia(widget.name);
+      if (!mounted) return;
       setState(() => _loading = false);
       if (f == null) {
         setState(() => _missing = true);
@@ -187,12 +188,15 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
   Future<void> _toggle() async {
     if (_recording) {
       _timer?.cancel();
+      final generation = AppStore.I.scopeGeneration;
       await _rec.stop();
+      if (!mounted || generation != AppStore.I.scopeGeneration) return;
       final n = _name!;
       setState(() => _name = null);
       if (AppStore.I.mediaFile(n).existsSync()) widget.onDone(n);
       return;
     }
+    final generation = AppStore.I.scopeGeneration;
     if (!await _rec.hasPermission()) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -200,9 +204,11 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
       }
       return;
     }
+    if (!mounted || generation != AppStore.I.scopeGeneration) return;
     final n = 'voice_${newId()}.m4a';
     await _rec.start(const RecordConfig(encoder: AudioEncoder.aacLc, bitRate: 64000),
         path: AppStore.I.mediaFile(n).path);
+    if (!mounted || generation != AppStore.I.scopeGeneration) return;
     setState(() {
       _name = n;
       _secs = 0;

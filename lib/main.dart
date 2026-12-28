@@ -9,14 +9,16 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await AppStore.I.load();
-  try {
-    await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey)
-        .timeout(const Duration(seconds: 8));
-    AppStore.I.supabaseReady = true;
-  } catch (e) {
-    debugPrint('Supabase unavailable, staying offline: $e');
+  if (cloudSyncEnabled) {
+    try {
+      await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey)
+          .timeout(const Duration(seconds: 8));
+      AppStore.I.supabaseReady = true;
+    } catch (_) {
+      debugPrint('Supabase unavailable, staying offline.');
+    }
   }
+  await AppStore.I.load();
   runApp(const InjazApp());
   AppStore.I.startAutoSync();
 }
@@ -47,23 +49,22 @@ class _InjazAppState extends State<InjazApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Injaz',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      home: ListenableBuilder(
-        listenable: AppStore.I,
-        builder: (context, _) {
-          final s = AppStore.I;
-          return AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: s.signedIn || s.offlineChosen
-                ? const HomeScreen(key: ValueKey('home'))
-                : const WelcomeScreen(key: ValueKey('welcome')),
-          );
-        },
-      ),
+    return ListenableBuilder(
+      listenable: AppStore.I,
+      builder: (context, _) {
+        final s = AppStore.I;
+        return MaterialApp(
+          // A sign-in/out drops old routes and editors immediately.
+          key: ValueKey(s.scopeGeneration),
+          title: 'Injaz',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          home: !cloudSyncEnabled || s.signedIn || s.offlineChosen
+              ? const HomeScreen(key: ValueKey('home'))
+              : const WelcomeScreen(key: ValueKey('welcome')),
+        );
+      },
     );
   }
 }
